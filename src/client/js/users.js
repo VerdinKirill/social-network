@@ -1,5 +1,3 @@
-// Модуль управления пользователями (ES6+)
-
 import API from './api.js';
 import { showAlert, confirmAction, getInputValue, setInputValue, hideModal, clearForm, debounce, isValidEmail } from './utils.js';
 const api = new API();
@@ -155,10 +153,10 @@ const createUserRow = (user) => {
       <td>${statusHTML}</td>
       <td>
         <div class="btn-group btn-group-sm" role="group">
-          <a href="/users/${user.id}/friends" class="btn btn-outline-primary">Друзья</a>
-          <a href="/users/${user.id}/friends-news" class="btn btn-outline-info">Новости</a>
-          <button class="btn btn-outline-secondary edit-user" data-user-id="${user.id}">Изменить</button>
-          <button class="btn btn-outline-danger delete-user" data-user-id="${user.id}">Удалить</button>
+          <a href="/users/${user.id}/friends" class="btn btn-outline-primary" title="Просмотр друзей">Друзья</a>
+          <a href="/users/${user.id}/friends-news" class="btn btn-outline-info" title="Новости друзей">Новости</a>
+          <button class="btn btn-outline-secondary edit-user" data-user-id="${user.id}" title="Редактировать">Изменить</button>
+          <button class="btn btn-outline-danger delete-user" data-user-id="${user.id}" title="Удалить">Удалить</button>
         </div>
       </td>
     </tr>

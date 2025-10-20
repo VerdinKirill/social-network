@@ -1,5 +1,3 @@
-// Модуль управления новостями (ES6+)
-
 import API from './api.js';
 import { showAlert, confirmAction, getInputValue, hideModal, clearForm } from './utils.js';
 

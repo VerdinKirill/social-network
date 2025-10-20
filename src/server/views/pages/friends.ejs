@@ -63,7 +63,12 @@
       </div>
     </div>
 
-    <h3 class="mb-3">Друзья (<%= friends.length %>)</h3>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0">Друзья (<span id="friendsCount"><%= friends.length %></span>)</h3>
+      <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addFriendModal">
+        + Добавить друга
+      </button>
+    </div>
 
     <% if (friends.length === 0) { %>
       <div class="alert alert-info">
@@ -98,6 +103,43 @@
       </div>
     <% } %>
   </main>
+
+  <!-- Модальное окно добавления друга -->
+  <div class="modal fade" id="addFriendModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Добавить друга для <%= user.firstName %> <%= user.lastName %></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="friendUserId" value="<%= user.id %>">
+          <div class="mb-3">
+            <label for="friendSearch" class="form-label">Поиск пользователя</label>
+            <input type="text" class="form-control" id="friendSearch" placeholder="Начните вводить имя или email...">
+          </div>
+          <div class="mb-3">
+            <label for="friendSelect" class="form-label">Выберите друга <span class="text-danger">*</span></label>
+            <select class="form-select" id="friendSelect" size="8" required>
+              <option value="">Загрузка...</option>
+            </select>
+            <div class="invalid-feedback">
+              Пожалуйста, выберите пользователя
+            </div>
+          </div>
+          <div class="alert alert-info small">
+            <strong>ℹ Совет:</strong> Используйте поиск для быстрого нахождения нужного пользователя
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+          <button type="button" class="btn btn-success" id="saveFriendBtn">
+            <span>+ Добавить друга</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <%- include('../partials/footer') %>
   

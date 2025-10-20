@@ -1,5 +1,3 @@
-// Главный модуль (ES6+)
-
 import API from './api.js';
 import { showAlert } from './utils.js';
 import { getAvatarColor, getInitials } from './avatar.js';
