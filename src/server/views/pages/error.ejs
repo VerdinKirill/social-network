@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Социальная сеть</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link href="/public/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  
+  <link href="/public/css/main.min.css" rel="stylesheet">
+</head>
+<body>
+  <%- include('../partials/navbar', { currentPage: '' }) %>
+  
+  <main class="container mt-4">
+    <div class="row">
+      <div class="col-md-6 mx-auto text-center">
+        <div class="card">
+          <div class="card-body p-5">
+            <h1 class="display-1 text-danger">⚠️</h1>
+            <h2 class="mb-4"><%= title %></h2>
+            <p class="lead"><%= message %></p>
+            <a href="/" class="btn btn-primary mt-3">На главную</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+  
+  <!-- Bootstrap JS -->
+  <script src="/public/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

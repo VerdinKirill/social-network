@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Социальная сеть</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link href="/public/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  
+  <link href="/public/css/main.min.css" rel="stylesheet">
+</head>
+<body>
+  <%- include('../partials/navbar', { currentPage }) %>
+  
+  <main class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1><%= title %></h1>
+      <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+        + Добавить пользователя
+      </button>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <input type="text" class="form-control" id="searchInput" placeholder="Поиск по имени или email...">
+          </div>
+          <div class="col-md-3">
+            <select class="form-select" id="roleFilter">
+              <option value="">Все роли</option>
+              <option value="admin">Администратор</option>
+              <option value="user">Пользователь</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <select class="form-select" id="statusFilter">
+              <option value="">Все статусы</option>
+              <option value="active">Активный</option>
+              <option value="blocked">Заблокирован</option>
+              <option value="unconfirmed">Не подтвержден</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button class="btn btn-secondary w-100" id="resetFilters">Сбросить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Таблица пользователей -->
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover" id="usersTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Фото</th>
+                <th>ФИО</th>
+                <th>Email</th>
+                <th>Дата рождения</th>
+                <th>Роль</th>
+                <th>Статус</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (users.length === 0) { %>
+                <tr>
+                  <td colspan="8" class="text-center text-muted">Пользователи не найдены</td>
+                </tr>
+              <% } else { %>
+                <% users.forEach(user => { %>
+                  <tr data-user-id="<%= user.id %>" data-role="<%= user.role %>" data-status="<%= user.status %>">
+                    <td>
+                      <code class="text-muted small"><%= user.id.substring(0, 8) %>...</code>
+                    </td>
+                    <td>
+                      <% if (user.photo) { %>
+                        <img src="<%= user.photo %>" alt="<%= user.firstName %>" class="rounded-circle" width="40" height="40">
+                      <% } else { %>
+                        <div class="user-avatar-initials avatar-sm avatar-<%= AvatarHelper.getAvatarColor(user.firstName + user.lastName) %>">
+                          <%= AvatarHelper.getInitials(user.firstName, user.lastName) %>
+                        </div>
+                      <% } %>
+                    </td>
+                    <td class="user-name"><%= user.firstName %> <%= user.lastName %></td>
+                    <td class="user-email"><%= user.email %></td>
+                    <td><%= new Date(user.birthDate).toLocaleDateString('ru-RU') %></td>
+                    <td>
+                      <% if (user.role === 'admin') { %>
+                        <span class="badge bg-danger">Администратор</span>
+                      <% } else { %>
+                        <span class="badge bg-info">Пользователь</span>
+                      <% } %>
+                    </td>
+                    <td>
+                      <% if (user.status === 'active') { %>
+                        <span class="badge bg-success">Активный</span>
+                      <% } else if (user.status === 'blocked') { %>
+                        <span class="badge bg-dark">Заблокирован</span>
+                      <% } else { %>
+                        <span class="badge bg-warning">Не подтвержден</span>
+                      <% } %>
+                    </td>
+                    <td>
+                      <div class="btn-group btn-group-sm" role="group">
+                        <a href="/users/<%= user.id %>/friends" class="btn btn-outline-primary">
+                          Друзья
+                        </a>
+                        <a href="/users/<%= user.id %>/friends-news" class="btn btn-outline-info">
+                          Новости
+                        </a>
+                        <button class="btn btn-outline-secondary edit-user" data-user-id="<%= user.id %>">
+                          Изменить
+                        </button>
+                        <button class="btn btn-outline-danger delete-user" data-user-id="<%= user.id %>">
+                          Удалить
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Модальное окно добавления пользователя -->
+  <div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Добавить пользователя</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="addUserForm">
+            <div class="mb-3">
+              <label for="firstName" class="form-label">Имя <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="firstName" 
+                     minlength="2" maxlength="50"
+                     placeholder="Введите имя"
+                     required>
+              <div class="invalid-feedback">
+                Имя обязательно для заполнения (минимум 2 символа)
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="lastName" class="form-label">Фамилия <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="lastName" 
+                     minlength="2" maxlength="50"
+                     placeholder="Введите фамилию"
+                     required>
+              <div class="invalid-feedback">
+                Фамилия обязательна для заполнения (минимум 2 символа)
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+              <input type="email" class="form-control" id="email" 
+                     pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                     title="Введите корректный email адрес (например: user@example.com)"
+                     placeholder="example@domain.com"
+                     required>
+              <div class="invalid-feedback">
+                Пожалуйста, введите корректный email адрес
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="birthDate" class="form-label">Дата рождения <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" id="birthDate" 
+                     max="<%= new Date().toISOString().split('T')[0] %>"
+                     required>
+              <div class="invalid-feedback">
+                Дата рождения обязательна для заполнения
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="photo" class="form-label">URL фото</label>
+              <input type="url" class="form-control" id="photo">
+            </div>
+            <div class="mb-3">
+              <label for="role" class="form-label">Роль</label>
+              <select class="form-select" id="role">
+                <option value="user">Пользователь</option>
+                <option value="admin">Администратор</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="status" class="form-label">Статус</label>
+              <select class="form-select" id="status">
+                <option value="unconfirmed">Не подтвержден</option>
+                <option value="active">Активный</option>
+                <option value="blocked">Заблокирован</option>
+              </select>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+          <button type="button" class="btn btn-primary" id="saveUserBtn">Сохранить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно редактирования пользователя -->
+  <div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Редактировать пользователя</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="editUserForm">
+            <input type="hidden" id="editUserId">
+            <div class="mb-3">
+              <label for="editFirstName" class="form-label">Имя <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="editFirstName" 
+                     minlength="2" maxlength="50"
+                     placeholder="Введите имя"
+                     required>
+              <div class="invalid-feedback">
+                Имя обязательно для заполнения (минимум 2 символа)
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="editLastName" class="form-label">Фамилия <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="editLastName" 
+                     minlength="2" maxlength="50"
+                     placeholder="Введите фамилию"
+                     required>
+              <div class="invalid-feedback">
+                Фамилия обязательна для заполнения (минимум 2 символа)
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="editEmail" class="form-label">Email <span class="text-danger">*</span></label>
+              <input type="email" class="form-control" id="editEmail" 
+                     pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                     title="Введите корректный email адрес (например: user@example.com)"
+                     placeholder="example@domain.com"
+                     required>
+              <div class="invalid-feedback">
+                Пожалуйста, введите корректный email адрес
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="editBirthDate" class="form-label">Дата рождения <span class="text-danger">*</span></label>
+              <input type="date" class="form-control" id="editBirthDate" 
+                     max="<%= new Date().toISOString().split('T')[0] %>"
+                     required>
+              <div class="invalid-feedback">
+                Дата рождения обязательна для заполнения
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="editPhoto" class="form-label">URL фото</label>
+              <input type="url" class="form-control" id="editPhoto">
+            </div>
+            <div class="mb-3">
+              <label for="editRole" class="form-label">Роль</label>
+              <select class="form-select" id="editRole">
+                <option value="user">Пользователь</option>
+                <option value="admin">Администратор</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label for="editStatus" class="form-label">Статус</label>
+              <select class="form-select" id="editStatus">
+                <option value="unconfirmed">Не подтвержден</option>
+                <option value="active">Активный</option>
+                <option value="blocked">Заблокирован</option>
+              </select>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+          <button type="button" class="btn btn-primary" id="updateUserBtn">Обновить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%- include('../partials/footer') %>
+  
+  <!-- Bootstrap JS -->
+  <script src="/public/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Custom JS -->
+  <script src="/public/js/users.bundle.js"></script>
+</body>
+</html>
+

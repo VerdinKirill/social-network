@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Социальная сеть</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link href="/public/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  
+  <link href="/public/css/main.min.css" rel="stylesheet">
+</head>
+<body>
+  <%- include('../partials/navbar', { currentPage }) %>
+  
+  <main class="container mt-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/users">Пользователи</a></li>
+        <li class="breadcrumb-item"><a href="/users/<%= user.id %>/friends"><%= user.firstName %> <%= user.lastName %></a></li>
+        <li class="breadcrumb-item active">Новости друзей</li>
+      </ol>
+    </nav>
+
+    <div class="row mb-4">
+      <div class="col-md-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <% if (user.photo) { %>
+                <img src="<%= user.photo %>" alt="<%= user.firstName %>" class="rounded-circle me-3" width="60" height="60">
+              <% } else { %>
+                <div class="user-avatar-initials avatar-md avatar-<%= AvatarHelper.getAvatarColor(user.firstName + user.lastName) %> me-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                  <%= AvatarHelper.getInitials(user.firstName, user.lastName) %>
+                </div>
+              <% } %>
+              <div>
+                <h2 class="mb-1"><%= title %></h2>
+                <p class="text-muted mb-0">Просмотр новостей друзей пользователя <%= user.firstName %></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-12">
+        <div id="newsFeed">
+          <% if (newsItems.length === 0) { %>
+            <div class="alert alert-info">
+              <i class="bi bi-info-circle"></i> У друзей этого пользователя пока нет новостей
+            </div>
+          <% } else { %>
+            <% newsItems.forEach(news => { %>
+              <div class="card mb-3" data-news-id="<%= news.id %>" data-status="<%= news.status %>">
+                <div class="card-body">
+                  <div class="d-flex align-items-center mb-3">
+                    <% if (news.author) { %>
+                      <% if (news.author.photo) { %>
+                        <img src="<%= news.author.photo %>" alt="<%= news.author.firstName %>" class="rounded-circle me-2" width="40" height="40">
+                      <% } else { %>
+                        <div class="user-avatar-initials avatar-sm avatar-<%= AvatarHelper.getAvatarColor(news.author.firstName + news.author.lastName) %> me-2">
+                          <%= AvatarHelper.getInitials(news.author.firstName, news.author.lastName) %>
+                        </div>
+                      <% } %>
+                      <div class="flex-grow-1">
+                        <h6 class="mb-0"><%= news.author.firstName %> <%= news.author.lastName %></h6>
+                        <small class="text-muted"><%= new Date(news.createdAt).toLocaleString('ru-RU') %></small>
+                      </div>
+                    <% } else { %>
+                      <div class="flex-grow-1">
+                        <h6 class="mb-0">Неизвестный автор</h6>
+                        <small class="text-muted"><%= new Date(news.createdAt).toLocaleString('ru-RU') %></small>
+                      </div>
+                    <% } %>
+                    
+                    <% if (news.status === 'blocked') { %>
+                      <span class="badge bg-danger me-2">Заблокирована</span>
+                    <% } %>
+                  </div>
+                  
+                  <p class="card-text"><%= news.content %></p>
+                </div>
+              </div>
+            <% }) %>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <a href="/users" class="btn btn-outline-secondary">← Вернуться к пользователям</a>
+      <a href="/users/<%= user.id %>/friends" class="btn btn-outline-primary">Друзья</a>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+  
+  <!-- Bootstrap JS -->
+  <script src="/public/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

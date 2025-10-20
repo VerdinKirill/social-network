@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Социальная сеть</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap CSS -->
+  <link href="/public/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Custom CSS -->
+  <link href="/public/css/main.min.css" rel="stylesheet">
+</head>
+<body>
+  <%- include('../partials/navbar', { currentPage }) %>
+  
+  <main class="container mt-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/users">Пользователи</a></li>
+        <li class="breadcrumb-item active"><%= user.firstName %> <%= user.lastName %></li>
+      </ol>
+    </nav>
+
+    <div class="row mb-4">
+      <div class="col-md-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex align-items-center">
+              <% if (user.photo) { %>
+                <img src="<%= user.photo %>" alt="<%= user.firstName %>" class="rounded-circle me-3" width="80" height="80">
+              <% } else { %>
+                <div class="user-avatar-initials avatar-lg avatar-<%= AvatarHelper.getAvatarColor(user.firstName + user.lastName) %> me-3">
+                  <%= AvatarHelper.getInitials(user.firstName, user.lastName) %>
+                </div>
+              <% } %>
+              <div>
+                <h2 class="mb-1"><%= user.firstName %> <%= user.lastName %></h2>
+                <p class="text-muted mb-0"><%= user.email %></p>
+                <p class="mb-0">
+                  <% if (user.role === 'admin') { %>
+                    <span class="badge bg-danger">Администратор</span>
+                  <% } else { %>
+                    <span class="badge bg-info">Пользователь</span>
+                  <% } %>
+                  <% if (user.status === 'active') { %>
+                    <span class="badge bg-success">Активный</span>
+                  <% } else if (user.status === 'blocked') { %>
+                    <span class="badge bg-dark">Заблокирован</span>
+                  <% } else { %>
+                    <span class="badge bg-warning">Не подтвержден</span>
+                  <% } %>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="mb-3">Друзья (<%= friends.length %>)</h3>
+
+    <% if (friends.length === 0) { %>
+      <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> У этого пользователя пока нет друзей
+      </div>
+    <% } else { %>
+      <div class="row g-3" id="friendsList">
+        <% friends.forEach(friend => { %>
+          <div class="col-md-4" data-friend-id="<%= friend.id %>">
+            <div class="card h-100">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                  <% if (friend.photo) { %>
+                    <img src="<%= friend.photo %>" alt="<%= friend.firstName %>" class="rounded-circle me-3" width="50" height="50">
+                  <% } else { %>
+                    <div class="user-avatar-initials avatar-md avatar-<%= AvatarHelper.getAvatarColor(friend.firstName + friend.lastName) %> me-3">
+                      <%= AvatarHelper.getInitials(friend.firstName, friend.lastName) %>
+                    </div>
+                  <% } %>
+                  <div>
+                    <h6 class="mb-0"><%= friend.firstName %> <%= friend.lastName %></h6>
+                    <small class="text-muted"><%= friend.email %></small>
+                  </div>
+                </div>
+                <button class="btn btn-sm btn-danger remove-friend w-100" data-user-id="<%= user.id %>" data-friend-id="<%= friend.id %>">
+                  Удалить из друзей
+                </button>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </main>
+
+  <%- include('../partials/footer') %>
+  
+  <!-- Bootstrap JS -->
+  <script src="/public/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Custom JS -->
+  <script src="/public/js/friends.bundle.js"></script>
+</body>
+</html>
+
